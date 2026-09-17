@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('student_sources', function (Blueprint $table) {
-            $table->id('student_source_id');
-            $table->string('student_source_name');
+        Schema::create('audit_logs', function (Blueprint $table) {
+            $table->id();
             $table->timestamps();
         });
     }
@@ -23,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('student_sources');
+        Schema::dropIfExists('audit_logs');
     }
 };
