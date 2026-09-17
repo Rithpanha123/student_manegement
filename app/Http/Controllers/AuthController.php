@@ -37,47 +37,69 @@ class AuthController extends Controller
 
 
     public function login(Request $request)
-    {
-        $request->validate([
-            'username' => 'required',
-            'password' => 'required'
-        ]);
+{
+    $request->validate([
+        'username' => 'required',
+        'password' => 'required'
+    ]);
 
-        $throttleKey = Str::lower($request->input('username')) . '|' . $request->ip();
+    $throttleKey = Str::lower($request->input('username')) . '|' . $request->ip();
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
-            
-            session(['lockout_seconds' => $seconds]);
-            session(['lockout_until' => time() + $seconds]);
-            
-            return back()->withErrors([
-                'username' => "Too many login attempts. Please try again in $seconds seconds.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('username');
-        }
-
-
-        $credentials = [
-            'username' => $request->username,
-            'password' => $request->password,
-            'is_active' => true,
-        ];
-
-        if (Auth::attempt($credentials)) {
-            RateLimiter::clear($throttleKey);
-            session()->forget('lockout_until');
-            session()->forget('lockout_seconds');
-            $request->session()->regenerate();
-
-            return redirect()->route('dashboard');
-        }
-
-        RateLimiter::hit($throttleKey, 60);
-
+    if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        $seconds = RateLimiter::availableIn($throttleKey);
+        
+        session(['lockout_seconds' => $seconds]);
+        session(['lockout_until' => time() + $seconds]);
+        
         return back()->withErrors([
-            'username' => 'Username or Password is incorrect.',
-        ])->onlyInput('username');
+            'username' => "Too many login attempts. Please try again in $seconds seconds.",
+        ])->with('lockout_seconds', $seconds)->onlyInput('username');
     }
+
+    $credentials = [
+        'username' => $request->username,
+        'password' => $request->password,
+        'is_active' => true,
+    ];
+
+    if (Auth::attempt($credentials)) {
+        RateLimiter::clear($throttleKey);
+        session()->forget('lockout_until');
+        session()->forget('lockout_seconds');
+        $request->session()->regenerate();
+
+        // យកព័ត៌មាន User និង Load relation role មកជាមួយ
+        $user = Auth::user()->load('role'); 
+
+        // ទាញយកឈ្មោះ Role មកផ្ទៀងផ្ទាត់ (ឧទាហរណ៍: Cashier, Teacher, Student)
+        $roleName = $user->role ? strtolower($user->role->role_name) : '';
+
+        // បែងចែកផ្លូវទៅកាន់ Dashboard ទាំង 3 តាម Role
+        switch ($roleName) {
+            case 'cashier':
+            case 'អ្នកគិតលុយ':
+                return redirect()->route('cashier.dashboard');
+                
+            case 'teacher':
+            case 'គ្រូ':
+                return redirect()->route('teacher.dashboard');
+                
+            case 'student':
+            case 'សិស្ស':
+                return redirect()->route('student.dashboard');
+                
+            default:
+                // បើសិនជា Admin ឬ Role ផ្សេងទៀត អាចដាក់ឱ្យចូល Admin Dashboard ឬ Default
+                return redirect()->route('dashboard'); 
+        }
+    }
+
+    RateLimiter::hit($throttleKey, 60);
+
+    return back()->withErrors([
+        'username' => 'Username or Password is incorrect.',
+    ])->onlyInput('username');
+}
 
     // Method for update session
     public function updateLockoutSession(Request $request)

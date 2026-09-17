@@ -94,7 +94,7 @@ class UserController extends Controller
             'email'           => 'required|email|unique:users,email',
             'password'        => $this->passwordRule(true),
             'role_id'         => 'required|exists:roles,role_id',
-            'gender_id'       => 'nullable|exists:genders,id',
+            'gender_id'       => 'nullable|exists:genders,gender_id',
             'is_active'       => 'nullable|boolean',
             'profile_picture' => 'nullable|image|max:2048',
         ], $this->validationMessages());
@@ -133,7 +133,7 @@ class UserController extends Controller
             'email'           => 'required|email|unique:users,email,' . $user->user_id . ',user_id',
             'password'        => $this->passwordRule(false), // password មិនចាំបាច់ noh ពេល update ទេ
             'role_id'         => 'required|exists:roles,role_id',
-            'gender_id'       => 'nullable|exists:genders,id',
+            'gender_id'       => 'nullable|exists:genders,gender_id',
             'is_active'       => 'nullable|boolean',
             'profile_picture' => 'nullable|image|max:2048',
         ], $this->validationMessages());

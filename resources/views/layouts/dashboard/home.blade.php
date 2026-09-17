@@ -1,4 +1,4 @@
-@extends('dashboard.index')
+@extends('layouts.dashboard.index')
 
 @section('title', 'dashboard')
 

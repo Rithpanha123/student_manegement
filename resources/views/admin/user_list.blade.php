@@ -49,7 +49,7 @@
     }
 </style>
 
-@extends('dashboard.index')
+@extends('layouts.dashboard.index')
 
 @section('title', 'user_list')
 
@@ -279,25 +279,6 @@
 
 </div>
 
-<script>
-    // Confirm delete with a quick fade-out on the row before submitting
-    document.querySelectorAll('.delete-form').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (!confirm('Are you sure you want to delete this user?')) return;
-
-            var row = form.closest('tr');
-            if (row) {
-                row.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-                row.style.opacity = '0';
-                row.style.transform = 'translateX(8px)';
-                setTimeout(function () { form.submit(); }, 220);
-            } else {
-                form.submit();
-            }
-        });
-    });
-</script>
 
 @if (session('success'))
     <script>

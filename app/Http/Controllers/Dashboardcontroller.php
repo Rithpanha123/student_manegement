@@ -19,7 +19,7 @@ class DashboardController extends Controller
             ->whereYear('created_at', now()->year)
             ->count();
 
-        // Breakdown by role (uses the same $user->role relation already used in UserController)
+        // Breakdown by role
         $usersByRole = User::with('role')
             ->get()
             ->groupBy(fn ($user) => $user->role->role_name ?? 'N/A')
@@ -31,7 +31,8 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('dashboard.home', compact(
+        // ធ្វើការកែប្រែត្រង់នេះឱ្យត្រូវនឹង Folder របស់អ្នក (layouts/dashboard/home.blade.php)
+        return view('layouts.dashboard.home', compact(
             'totalUsers',
             'activeUsers',
             'inactiveUsers',
